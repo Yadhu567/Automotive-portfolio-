@@ -228,14 +228,11 @@ export const SpatialSectionsOverlay: React.FC<SpatialSectionsOverlayProps> = ({
               inspectMode ? 'pointer-events-none' : 'pointer-events-auto'
             }`}
           >
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <div className="text-xs font-mono text-[#E59A38]">03. Projects &amp; Work Highlights</div>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-                Selected Engineering Deliveries
+                Engineering Deliverables
               </h2>
-              <p className="text-sm text-[#94A3B8]">
-                Every entry below is sourced directly from the resume. Select a category to filter or open any card for full details.
-              </p>
             </div>
 
             {/* Interactive filter controls */}

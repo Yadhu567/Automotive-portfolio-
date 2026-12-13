@@ -207,7 +207,7 @@ export const Accessible2DView: React.FC<Accessible2DViewProps> = ({
             <div className="space-y-1">
               <div className="text-xs font-mono text-[#B45309] font-medium">03. Projects</div>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#0F172A]">
-                Key Project &amp; Work Highlights
+                Engineering Deliverables
               </h2>
             </div>
 
