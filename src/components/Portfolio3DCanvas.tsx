@@ -26,7 +26,6 @@ interface Portfolio3DCanvasProps {
 const _camPosTarget = new THREE.Vector3();
 const _lookAtTarget = new THREE.Vector3();
 const _currentLookAt = new THREE.Vector3();
-const _projVec = new THREE.Vector3();
 const _pointerNdc = new THREE.Vector2();
 
 const STATION_WORLD_POSITIONS: THREE.Vector3[] = [
@@ -68,7 +67,6 @@ export const Portfolio3DCanvas: React.FC<Portfolio3DCanvasProps> = ({
   onWebGLUnavailable,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const markerRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const activeSectionRef = useRef<SectionId>(activeSection);
   const inspectModeRef = useRef<boolean>(inspectMode);
   const onSelectSectionRef = useRef(onSelectSection);
@@ -335,49 +333,6 @@ export const Portfolio3DCanvas: React.FC<Portfolio3DCanvasProps> = ({
       }
     }
 
-    function updateSpatialMarkers() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const isInspect = inspectModeRef.current;
-
-      sculptures.forEach((sc, idx) => {
-        const btn = markerRefs.current[idx];
-        if (!btn) return;
-
-        _projVec.copy(sc.markerAnchor);
-        _projVec.project(camera);
-
-        const dist = camera.position.distanceTo(sc.position);
-        const inFront = _projVec.z < 1 && _projVec.z > -1;
-        const onScreen =
-          inFront &&
-          _projVec.x >= -0.9 &&
-          _projVec.x <= 0.9 &&
-          _projVec.y >= -0.82 &&
-          _projVec.y <= 0.82;
-
-        // Show crisp 3D spatial marker over active sculpture in inspect mode or hovered sculpture, plus subtle nearby station tags
-        const isCurrent = activeSectionRef.current === sc.id;
-        const shouldShow =
-          onScreen &&
-          dist < 22 &&
-          (isInspect ? isCurrent || dist < 16 : isCurrent || hoveredStation === sc.id);
-
-        if (!shouldShow) {
-          btn.style.opacity = '0';
-          btn.style.pointerEvents = 'none';
-          return;
-        }
-
-        const sx = (_projVec.x * 0.5 + 0.5) * w;
-        const sy = (-_projVec.y * 0.5 + 0.5) * h;
-
-        btn.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
-        btn.style.opacity = isCurrent || hoveredStation === sc.id ? '1' : '0.68';
-        btn.style.pointerEvents = 'auto';
-      });
-    }
-
     function tick() {
       if (disposed) return;
 
@@ -470,7 +425,6 @@ export const Portfolio3DCanvas: React.FC<Portfolio3DCanvasProps> = ({
         corridor.update(elapsed, delta);
 
         renderer.render(scene, camera);
-        updateSpatialMarkers();
       }
 
       if (isSoftwareGl) {
@@ -521,29 +475,6 @@ export const Portfolio3DCanvas: React.FC<Portfolio3DCanvasProps> = ({
     <div className="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
       {/* Isolated WebGL canvas mount */}
       <div ref={mountRef} className="w-full h-full" />
-
-      {/* Crisp DOM-projected 3D spatial markers (no backdrop-blur over WebGL) */}
-      <div className="pointer-events-none fixed inset-0 z-10 hidden md:block">
-        {SECTIONS.map((sec, idx) => (
-          <button
-            key={sec.id}
-            ref={(el) => {
-              markerRefs.current[idx] = el;
-            }}
-            type="button"
-            onClick={() => onSelectSection(sec.id)}
-            style={{ opacity: 0 }}
-            className="absolute top-0 left-0 px-3 py-1.5 rounded-lg bg-[#121722]/92 border border-white/15 text-left transition-opacity duration-200 hover:border-[#E59A38]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E59A38]"
-          >
-            <div className="flex items-center gap-2 whitespace-nowrap">
-              <span className="font-mono text-[11px] font-medium text-[#E59A38] tabular-nums">
-                {sec.index}
-              </span>
-              <span className="text-xs font-medium text-[#F1F5F9]">{sec.sculptureTitle}</span>
-            </div>
-          </button>
-        ))}
-      </div>
     </div>
   );
 };
